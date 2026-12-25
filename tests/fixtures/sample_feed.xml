@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Sample markets feed</title>
+<item>
+  <title>MAS keeps policy unchanged as core inflation eases to 1.7%</title>
+  <link>https://example.com/mas-policy</link>
+  <pubDate>Wed, 24 Dec 2026 08:00:00 GMT</pubDate>
+  <description>&lt;p&gt;The Monetary Authority of Singapore held its policy. Core inflation eased to &lt;b&gt;1.7%&lt;/b&gt;.&lt;/p&gt;</description>
+</item>
+<item>
+  <title>STI closes 0.4% higher at 3,912 points</title>
+  <link>https://example.com/sti-close</link>
+  <pubDate>Wed, 24 Dec 2026 10:30:00 GMT</pubDate>
+  <description>The Straits Times Index rose 0.4% to 3,912.</description>
+</item>
+<item>
+  <title>STI closes 0.4% higher at 3,912 points</title>
+  <link>https://example.com/sti-close-copy</link>
+  <description>Same story picked up by a second outlet.</description>
+</item>
+<item>
+  <title></title>
+  <link>https://example.com/no-title</link>
+</item>
+</channel></rss>

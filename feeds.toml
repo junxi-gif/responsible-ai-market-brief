@@ -1,0 +1,18 @@
+# Free public finance news feeds. Add, remove or swap any of these.
+# Check each one opens in your browser before relying on it.
+
+[[feeds]]
+name = "Federal Reserve press releases"
+url = "https://www.federalreserve.gov/feeds/press_all.xml"
+
+[[feeds]]
+name = "ECB press releases"
+url = "https://www.ecb.europa.eu/rss/press.html"
+
+[[feeds]]
+name = "Google News: Singapore markets"
+url = "https://news.google.com/rss/search?q=Singapore+stocks+OR+STI+OR+MAS&hl=en-SG&gl=SG&ceid=SG:en"
+
+[[feeds]]
+name = "Google News: global markets"
+url = "https://news.google.com/rss/search?q=stock+market+OR+bond+yields+OR+central+bank&hl=en-SG&gl=SG&ceid=SG:en"
