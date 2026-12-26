@@ -5,3 +5,4 @@ __pycache__/
 # Daily output stays on your computer: it holds article text from other publishers.
 data/*
 !data/.gitkeep
+.DS_Store
