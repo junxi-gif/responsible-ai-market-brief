@@ -14,9 +14,20 @@ If one feed fails, the script prints a warning and carries on with the others.
 ## What the tests prove
 `tests/test_collect.py` runs the code on a fake feed in `tests/fixtures/sample_feed.xml`, so the tests never depend on the internet. They check HTML is stripped, ids are stable, untitled items are skipped, duplicate headlines are removed and the CSV keeps commas inside a summary intact.
 
+## Speed: one at a time vs all at once
+Most of a feed's time is spent **waiting** for the website to reply, not running Python. Read one feed at a time and the waits add up: 40 feeds at 2 seconds each is over a minute, and one site that never replies holds up everything.
+
+`collect` now fixes both:
+- **A time limit:** `fetch_bytes` gives each site `FEED_TIMEOUT` (10) seconds. If it doesn't answer, the feed is skipped with a `!` line and the rest carry on.
+- **Parallel downloads:** a `ThreadPoolExecutor` starts up to `MAX_WORKERS` (8) downloads at the same time, so the waits overlap. 40 feeds take roughly as long as the 5 slowest, not all 40 added up. `pool.map` still hands back results in `feeds.toml` order, so the printout stays tidy.
+
+`tests/test_collect_parallel.py` checks this with a fake download function: a slow site is skipped, the order holds, and five 0.3-second downloads finish in well under 1.5 seconds.
+
 ## Key terms
 - **RSS feed:** a page in XML that lists a site's latest articles, made for programs to read.
 - **Fixture:** saved sample data a test runs against, so results are the same every time.
+- **Thread pool:** a few helpers that each do one download, so several waits happen at once.
+- **Timeout:** the longest the code waits for an answer before giving up.
 - **Deterministic id:** an id worked out from the content itself, so rerunning gives the same answer.
 
 ## If pytest says "No module named 'market_brief'"
@@ -57,7 +68,7 @@ A model writes fluent text, but it can mix up or invent a number. The citation r
 - **Fallbacks:** if a safety check declines the request, the API reruns it on another Claude model in the same call.
 
 ## Your exercise (about 30 minutes)
-1. Run `python3 -m pytest`. You should now see `10 passed`.
+1. Run `python3 -m pytest`. You should now see every test pass.
 2. Set your key and run `python3 -m market_brief.draft`. Open the brief in VS Code.
 3. Pick three bullets. For each, find its id in the CSV and check the number in the bullet is in that article. This is Step 3, done by hand.
 4. Change one rule in `SYSTEM_PROMPT` (for example, ask for a "Risks to watch" section), run it again and compare the two briefs.

@@ -34,7 +34,7 @@ Never put the key in a file that goes into git.
 
 ## Tests
 
-`pytest` runs 16 tests offline. The Step 2 tests use a fake Claude client, so they cost nothing. GitHub runs the same tests on every push (`.github/workflows/tests.yml`).
+`pytest` runs 19 tests offline. The Step 2 tests use a fake Claude client, so they cost nothing. GitHub runs the same tests on every push (`.github/workflows/tests.yml`).
 
 ## Limits
 

@@ -10,8 +10,11 @@ import csv
 import hashlib
 import html
 import re
+import socket
 import sys
 import tomllib
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, asdict, fields
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -98,13 +101,41 @@ def save_csv(articles: list[Article], path: Path) -> None:
             writer.writerow(asdict(a))
 
 
-def collect(feeds: list[dict]) -> list[Article]:
+FEED_TIMEOUT = 10   # seconds to wait for one site before skipping it
+MAX_WORKERS = 8     # how many feeds to download at the same time
+USER_AGENT = "responsible-ai-market-brief/1.0 (RSS reader)"
+
+
+def fetch_bytes(url: str, timeout: float = FEED_TIMEOUT) -> bytes:
+    """Download one feed. If the site doesn't answer within `timeout` seconds,
+    this raises an error instead of waiting forever."""
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def _fetch_one(feed: dict, fetch, timeout: float):
+    """Runs in a worker thread: returns (articles, None) or (None, error message)."""
+    try:
+        return parse_feed(feed["name"], fetch(feed["url"], timeout)), None
+    except (TimeoutError, socket.timeout):
+        return None, f"no answer within {timeout:g} seconds, skipped"
+    except Exception as exc:  # one broken feed should not stop the rest
+        return None, str(exc)
+
+
+def collect(feeds: list[dict], fetch=fetch_bytes, timeout: float = FEED_TIMEOUT,
+            max_workers: int = MAX_WORKERS) -> list[Article]:
+    """Download all feeds at the same time, then report them in feeds.toml order."""
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        # pool.map starts every download at once but hands back the results
+        # in the same order as `feeds`, so the printout stays tidy.
+        results = list(pool.map(lambda f: _fetch_one(f, fetch, timeout), feeds))
+
     all_articles = []
-    for feed in feeds:
-        try:
-            got = parse_feed(feed["name"], feed["url"])
-        except Exception as exc:  # one broken feed should not stop the rest
-            print(f"  ! {feed['name']}: {exc}", file=sys.stderr)
+    for feed, (got, error) in zip(feeds, results):
+        if error:
+            print(f"  ! {feed['name']}: {error}", file=sys.stderr)
             continue
         print(f"  {feed['name']}: {len(got)} articles")
         all_articles.extend(got)
