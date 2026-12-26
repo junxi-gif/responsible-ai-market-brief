@@ -1,15 +1,24 @@
 # Risk note: what can go wrong, and what this tool does about it
 
-This tool uses an AI model to draft a markets brief. The model is treated as a draft writer that can be wrong, and the code is responsible for catching its mistakes before anyone relies on the brief.
+This tool collects public finance headlines, asks an AI model (Claude) to draft a short markets brief, then checks the draft with ordinary code. The model is treated as a draft writer that can be wrong. A person still reads every brief.
 
-| Risk | What it looks like | What the tool does | What it doesn't do yet |
-|---|---|---|---|
-| **Made-up or misquoted facts** | The brief says inflation is 3.1% when the article says 2.7%, or names a bank the article never mentions. | Every bullet must cite an article id. `check.py` confirms each number and name appears in the cited article, logs every miss to `data/check_log.csv` and marks the brief NOT CHECKED. Tests feed it a deliberately wrong brief to prove it catches this. | It checks that a figure appears in the article, not that it's used in the right sense (for example a forecast reported as a result). A person still reads the brief. |
-| **Bias in the sources** | All the news comes from a few outlets or one region, so the brief over-weights their view. | Sources are listed openly in `feeds.toml`, mixing central banks (primary sources) with news searches. Each bullet shows which source it came from. | It doesn't measure balance across outlets or regions. |
-| **Copyright of article text** | Republishing other publishers' articles. | Only public RSS headlines and short summaries are read, never full articles. Daily output in `data/` is kept out of Git, so article text isn't republished in the public repo. | Briefs are short summaries with links, but anyone sharing them more widely should check each publisher's terms. |
-| **Data privacy** | Personal data sent to an AI provider. | The input is public news only. No personal or client data is collected or sent. | Not designed for internal or client data; that would need a data review first. |
-| **Secrets leaking** | The API key ends up in the code or on GitHub. | The key is read from the `ANTHROPIC_API_KEY` environment variable. `.env` is ignored by Git, and the GitHub tests never call the API. | Nothing scans commits for keys automatically. |
-| **The AI service declines or fails** | A safety check declines the request, or the service is down. | The request falls back to another Claude model if declined; any other stop is reported and no brief is saved. | No retry later in the day. |
+## Evidence so far: 26 December 2026
+The collector saved 232 articles and sent the newest 80 to the model. The saved brief had 11 bullets. The checker tested **11 numbers and 20 names** and raised **1 flag**, on "US Treasury", so the brief was marked NOT CHECKED. An earlier draft the same day passed with no flags. Two drafts from one day show how the process works, not how reliable it is.
 
-## How results are tracked
-Each daily run adds a row to `data/run_log.csv`: bullets, numbers and names checked, problems found and whether the brief passed. That log is the evidence for how reliable the drafts are, and it shows which rule or check to improve next.
+## Main risks
+
+| Risk | What the tool does | What remains |
+|---|---|---|
+| **Made-up figures.** The model invents or misquotes a number or name. | Every bullet must cite an article id. `check.py` looks for each number and name in the cited article's saved text and logs every miss. Tests use a deliberately wrong brief to confirm it catches planted mistakes. | It checks presence, not meaning. "Fell to 1.9%" passes when the headline says "rises to 1.9%", and "200 million" passes for "200 billion". Short names can match inside other words ("MAS" in "Christmas"). |
+| **Wording mismatches.** A correct claim is flagged because it's written differently. | It flags the difference and leaves the decision to a person. Today's flag was this kind: the brief said "US Treasury", the headline "U.S. Treasury". | False alarms take time and could teach readers to ignore flags. Treating "U.S." and "US" as the same is a sensible next fix. |
+| **Headline-only sources.** The brief sounds better informed than it is. | The model is told to use only the text supplied and to leave out unsupported points. | All 232 articles today had only a headline: the summary was empty or repeated it. A pass means "matches the headline", not "matches the full story" or "is true". Open the original before relying on a claim. |
+| **Source bias.** A few sources shape the whole view. | Feeds are listed openly in `feeds.toml` and include the Federal Reserve and the ECB. | 197 of the 232 articles came from two Google News searches, and 10 of the 11 bullets relied only on them. Google's ranking, the search words and the newest-80 limit all affect what is seen. Balance isn't measured. |
+| **Copyright.** Publishers own their headlines and articles. | The tool reads only RSS headlines and summaries, not full articles. Git ignores the daily output in `data/`, so it isn't published with the code. | Headlines are still sent to the AI provider, and bullets can stay close to their wording. Publishers' and feeds' terms haven't been reviewed; do that before sharing briefs. |
+
+## Other controls
+- **Privacy:** the input is public news. The tool isn't designed for client or internal data.
+- **API key:** it's read from the environment, not stored in the code. Nothing scans commits for keys automatically.
+- **Service failure:** if no complete draft comes back, no new brief is saved.
+
+## How to use a brief
+Treat CHECKED as "the numbers and names were found", never as "correct". Read each flag, compare the bullet with its headline, and open the original article for anything important. `data/run_log.csv` counts every run and `data/check_log.csv` records every flag, so later changes can be based on evidence.
