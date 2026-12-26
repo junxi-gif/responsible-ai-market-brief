@@ -133,6 +133,11 @@ def mark_brief(brief: str, result: Result) -> str:
     return stamp + "\n\n" + brief
 
 
+def summary_line(result: Result) -> str:
+    return (f"Checked {result.bullets} bullets: {result.numbers_checked} numbers, "
+            f"{result.names_checked} names, {len(result.problems)} problem(s).")
+
+
 def append_csv(path: Path, header: list[str], rows: list[list]) -> None:
     new = not path.exists()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -167,8 +172,7 @@ def main(argv=None) -> int:
                [[today, result.bullets, result.numbers_checked, result.names_checked,
                  len(result.problems), "checked" if result.passed else "not checked"]])
 
-    print(f"Checked {result.bullets} bullets: {result.numbers_checked} numbers, "
-          f"{result.names_checked} names, {len(result.problems)} problem(s).")
+    print(summary_line(result))
     for x in result.problems:
         print(f"  ! {x.kind}: {x.detail}")
     print(f"Saved {out}")

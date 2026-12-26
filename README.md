@@ -27,14 +27,15 @@ export ANTHROPIC_API_KEY="your key"   # Windows: set ANTHROPIC_API_KEY=your key
 python -m market_brief.draft     # writes data/brief_YYYY-MM-DD.md
 python -m market_brief.check     # checks it, writes data/brief_YYYY-MM-DD_checked.md
 
-python -m market_brief.run       # the daily run: all three in one go
+python -m market_brief.run       # all three in one go
+python -m market_brief.daily     # same, but asks for the key (hidden) and logs the result
 ```
 
 Never put the key in a file that goes into git.
 
 ## Tests
 
-`pytest` runs 19 tests offline. The Step 2 tests use a fake Claude client, so they cost nothing. GitHub runs the same tests on every push (`.github/workflows/tests.yml`).
+`pytest` runs 23 tests offline. The Step 2 tests use a fake Claude client, so they cost nothing. GitHub runs the same tests on every push (`.github/workflows/tests.yml`).
 
 ## Limits
 
