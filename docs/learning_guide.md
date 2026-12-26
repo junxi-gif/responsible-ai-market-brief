@@ -30,3 +30,34 @@ If your terminal shows both `(.venv)` and `(base)`, two Pythons are switched on:
 3. Open each URL in `feeds.toml` in your browser. Replace any that fail, and add one Singapore source you like (for example a Business Times or CNA RSS feed).
 4. Add a test: put a new `<item>` in the fixture whose title has HTML in it, and assert the title comes out clean. Run `pytest` and watch it pass.
 5. Write down in one sentence why the article id matters for Step 3. Bring it to the next session.
+
+---
+
+# Learning guide: Step 2, the AI-drafted brief
+
+## What the code does
+`market_brief/draft.py` runs in four moves:
+
+1. **load_articles** reads today's CSV from Step 1, and **pick_articles** keeps the 80 newest so each run stays small and cheap.
+2. **build_prompt** writes every article out as `[a3f9c1] source | date`, then its title and summary. Claude sees the id next to each fact, so it can cite it.
+3. **draft_brief** sends that text to Claude with `SYSTEM_PROMPT`, the standing rules: use only these articles, copy numbers exactly, and end every bullet with the article id in brackets.
+4. **main** saves the brief to `data/brief_YYYY-MM-DD.md`, prints how many tokens it used, and warns if the brief cites an id that isn't in today's articles.
+
+## Why the rules look like that
+A model writes fluent text, but it can mix up or invent a number. The citation rule makes every claim traceable to one article. That is what Step 3 builds on: code will open the cited article and check the number is really there.
+
+## What the tests prove
+`tests/test_draft.py` uses a **fake client**, a small stand-in for the real Anthropic client that returns a reply we wrote. So the tests run offline, cost nothing and give the same result every time. They check the article order, that every id reaches the prompt, that citations are read correctly, and that a cut-off reply is treated as a failure, not saved as a brief.
+
+## Key terms
+- **API key:** a password for the Claude API. It lives in your terminal as `ANTHROPIC_API_KEY`, never in the code.
+- **System prompt:** the standing instructions sent with every request.
+- **Tokens:** the pieces of text the API counts and bills. One run uses roughly a few thousand.
+- **stop_reason:** why the model stopped. Only `end_turn` means it finished normally.
+- **Fallbacks:** if a safety check declines the request, the API reruns it on another Claude model in the same call.
+
+## Your exercise (about 30 minutes)
+1. Run `python3 -m pytest`. You should now see `10 passed`.
+2. Set your key and run `python3 -m market_brief.draft`. Open the brief in VS Code.
+3. Pick three bullets. For each, find its id in the CSV and check the number in the bullet is in that article. This is Step 3, done by hand.
+4. Change one rule in `SYSTEM_PROMPT` (for example, ask for a "Risks to watch" section), run it again and compare the two briefs.

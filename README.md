@@ -2,7 +2,7 @@
 
 A small Python tool that collects public finance news, asks an AI model for a short daily markets brief, and checks every figure in the brief against the article it cites before anyone reads it.
 
-**Status:** Step 1 of 6 done (news collector + tests).
+**Status:** Steps 1 and 2 of 6 done (news collector, AI-drafted brief, tests).
 
 ## Why
 
@@ -22,7 +22,12 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m market_brief.collect   # saves today's articles
 pytest                           # runs the tests
+
+export ANTHROPIC_API_KEY="your key"   # Windows: set ANTHROPIC_API_KEY=your key
+python -m market_brief.draft     # writes data/brief_YYYY-MM-DD.md
 ```
+
+Never put the key in a file that goes into git.
 
 ## Limits
 
