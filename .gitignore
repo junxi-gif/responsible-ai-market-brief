@@ -2,4 +2,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
-data/*.csv
+# Daily output stays on your computer: it holds article text from other publishers.
+data/*
+!data/.gitkeep

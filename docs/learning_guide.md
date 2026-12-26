@@ -61,3 +61,59 @@ A model writes fluent text, but it can mix up or invent a number. The citation r
 2. Set your key and run `python3 -m market_brief.draft`. Open the brief in VS Code.
 3. Pick three bullets. For each, find its id in the CSV and check the number in the bullet is in that article. This is Step 3, done by hand.
 4. Change one rule in `SYSTEM_PROMPT` (for example, ask for a "Risks to watch" section), run it again and compare the two briefs.
+
+---
+
+# Learning guide: Step 3, checking every figure
+
+## What the code does
+`market_brief/check.py` reads today's brief and articles, then for each bullet:
+
+1. Finds the article ids it cites, like `[a3f9c1]`. A bullet with none, or with an id that isn't in today's articles, is a problem.
+2. Pulls out every **number** with a regular expression (`NUMBER`) and confirms the same number appears in the cited article. `2%` doesn't pass on an article that says `2.7%`.
+3. Pulls out every **name**, meaning runs of capitalised words like `DBS` or `Bank of England` (`NAME`), skips ordinary words in `COMMON_WORDS`, and confirms each word appears in the cited article.
+4. Writes `brief_YYYY-MM-DD_checked.md` with **CHECKED** or **NOT CHECKED** at the top, logs every problem to `data/check_log.csv`, and adds one row of counts to `data/run_log.csv`.
+
+## What the tests prove
+`tests/test_check.py` has a correct brief that must pass and a **deliberately wrong** one with four planted mistakes: a wrong number, a name the article never mentions, a bullet with no source and an id that doesn't exist. The test proves the checker catches all four. That test is the core of the responsible-AI story: you don't just trust the checker, you prove it catches mistakes.
+
+## Known weak spot
+A capitalised word at the start of a sentence, like "Investors", looks like a name. If the article doesn't use that word, the check flags it even though nothing is wrong. Step 5 is where you'll see how often that happens and decide whether to add words to `COMMON_WORDS`.
+
+## Key terms
+- **Regular expression (regex):** a pattern for finding text, like "a digit, then more digits or commas, then maybe a decimal point".
+- **False positive:** the check flags something that was actually fine. **False negative:** it misses a real mistake. A good checker keeps false negatives near zero, even at the cost of some false positives.
+
+## Your exercise (about 30 minutes)
+1. Run `python3 -m market_brief.check` after a draft. Read the top of the checked brief.
+2. Open `tests/test_check.py` and add a fifth mistake to `WRONG_BRIEF`, such as a wrong year. Add an assert that it's caught, and run `python3 -m pytest`.
+
+---
+
+# Learning guide: Step 4, GitHub
+
+## What's ready
+- The project already has Git history. Run `git log --oneline` to see the commits.
+- `.github/workflows/tests.yml` tells GitHub to install the project and run `pytest` on every push. It never calls Claude, so it needs no key.
+- `.gitignore` keeps `.venv`, `.env` and everything in `data/` out of Git, so your key and other publishers' article text never go public.
+
+## When you decide to publish
+Making the repo public is your call. When you're ready, I'll walk you through creating it on GitHub and pushing. After that, GitHub shows a green tick next to each commit when the tests pass, which is the evidence a reviewer looks for.
+
+## Key terms
+- **Commit:** a saved snapshot with a message saying what changed.
+- **CI (continuous integration):** running the tests automatically on every change.
+
+---
+
+# Learning guide: Step 5, daily runs
+
+Run `python3 -m market_brief.run` once a day (it runs collect, draft and check in order). Then open `data/run_log.csv`. After a few days you can say, for example, "over 5 days the checker verified 120 figures and caught 4 problems". That sentence is what goes on your resume and into interviews.
+
+When a problem shows up in `data/check_log.csv`, decide whether the model was wrong (tighten the prompt in `draft.py`) or the check was wrong (adjust `check.py`), and change one thing at a time.
+
+---
+
+# Learning guide: Step 6, the risk note
+
+`docs/risk_note.md` is a first draft covering made-up facts, source bias, copyright, data privacy, leaked secrets and service failures, with what the tool does and doesn't do about each. Read it, change anything you'd say differently, and add what you learn from the daily runs. Being honest in the "doesn't do yet" column is what makes it credible.

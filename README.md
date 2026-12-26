@@ -2,7 +2,7 @@
 
 A small Python tool that collects public finance news, asks an AI model for a short daily markets brief, and checks every figure in the brief against the article it cites before anyone reads it.
 
-**Status:** Steps 1 and 2 of 6 done (news collector, AI-drafted brief, tests).
+**Status:** code for all six steps is written: collector, AI-drafted brief, figure checks, GitHub test workflow and a risk note. Daily runs start once it's set up.
 
 ## Why
 
@@ -25,10 +25,17 @@ pytest                           # runs the tests
 
 export ANTHROPIC_API_KEY="your key"   # Windows: set ANTHROPIC_API_KEY=your key
 python -m market_brief.draft     # writes data/brief_YYYY-MM-DD.md
+python -m market_brief.check     # checks it, writes data/brief_YYYY-MM-DD_checked.md
+
+python -m market_brief.run       # the daily run: all three in one go
 ```
 
 Never put the key in a file that goes into git.
 
+## Tests
+
+`pytest` runs 16 tests offline. The Step 2 tests use a fake Claude client, so they cost nothing. GitHub runs the same tests on every push (`.github/workflows/tests.yml`).
+
 ## Limits
 
-Only public RSS headlines and summaries are used, not full articles. A risk note covering made-up facts, source bias and copyright comes in Step 6.
+Only public RSS headlines and summaries are used, not full articles. The check confirms each number and name appears in the cited article, not that it's used correctly, so a person still reads the brief. See the [risk note](docs/risk_note.md).
