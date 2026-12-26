@@ -19,6 +19,11 @@ If one feed fails, the script prints a warning and carries on with the others.
 - **Fixture:** saved sample data a test runs against, so results are the same every time.
 - **Deterministic id:** an id worked out from the content itself, so rerunning gives the same answer.
 
+## If pytest says "No module named 'market_brief'"
+Python only imports code from folders on its search list. A plain `pytest` does not put the project folder on that list, so `from market_brief.collect import ...` in the tests fails. `pyproject.toml` fixes this: its `pythonpath = ["."]` line tells pytest to add the project folder. Running `python3 -m pytest` also works, because `python3 -m` adds the folder you are in.
+
+If your terminal shows both `(.venv)` and `(base)`, two Pythons are switched on: the project's own `.venv` and Anaconda's. Typing `python3 -m pytest` (rather than `pytest`) makes sure the `.venv` one runs, with the packages you installed for this project.
+
 ## Your exercise (about 45 minutes)
 1. Set it up with the commands in the README and run `pytest`. You should see `5 passed`.
 2. Run `python -m market_brief.collect`. Open the CSV in Excel and read 10 rows.
