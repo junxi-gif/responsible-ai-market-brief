@@ -1,13 +1,17 @@
-"""The once-a-day command: ask for the API key, do the daily run, log the result.
+"""The once-a-day command: find the API key, do the daily run, log the result.
 
 Run:  .venv/bin/python -m market_brief.daily
 Adds one line per finished run to data/daily_log.txt, for example:
 2026-12-26 Checked 11 bullets: 11 numbers, 20 names, 1 problem(s).
+
+Looks for the key in the ANTHROPIC_API_KEY environment variable, then the macOS
+Keychain, then asks for it with a hidden prompt. It never prints or saves the key.
 """
 from __future__ import annotations
 
 import getpass
 import os
+import subprocess
 import sys
 import warnings
 from datetime import date
@@ -17,6 +21,18 @@ from market_brief import check, run
 from market_brief.draft import load_articles
 
 DATA = Path(__file__).resolve().parent.parent / "data"
+KEYCHAIN_COMMAND = ["/usr/bin/security", "find-generic-password",
+                    "-s", "anthropic-api-key", "-w"]
+
+
+def key_from_keychain() -> str:
+    """Read the key from the macOS Keychain. Returns "" if it isn't there."""
+    try:
+        # capture_output keeps the key off the screen: only this program sees it.
+        found = subprocess.run(KEYCHAIN_COMMAND, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):  # not a Mac, or the Keychain stayed locked
+        return ""
+    return found.stdout.strip() if found.returncode == 0 else ""
 
 
 def ask_for_key() -> str:
@@ -31,6 +47,13 @@ def ask_for_key() -> str:
             return ""
 
 
+def find_key() -> str:
+    """Try each place in order and stop at the first one that has a key."""
+    return (os.environ.get("ANTHROPIC_API_KEY", "").strip()
+            or key_from_keychain()
+            or ask_for_key())
+
+
 def log_result(day: str, data: Path = DATA) -> None:
     """Add the day's "Checked ..." line, with its date, to daily_log.txt."""
     brief = (data / f"brief_{day}.md").read_text(encoding="utf-8")
@@ -40,16 +63,20 @@ def log_result(day: str, data: Path = DATA) -> None:
 
 
 def main() -> int:
-    key = ask_for_key()
+    key = find_key()
     if not key:
-        print("Stopped: no key entered.")
+        print("Stopped: no key found or entered.")
         return 1
     day = date.today().isoformat()
+    before = os.environ.get("ANTHROPIC_API_KEY")
     os.environ["ANTHROPIC_API_KEY"] = key  # in memory, for this program only
     try:
         status = run.main()
     finally:
-        del os.environ["ANTHROPIC_API_KEY"]
+        if before is None:
+            del os.environ["ANTHROPIC_API_KEY"]
+        else:  # it was set before we started, so leave it as we found it
+            os.environ["ANTHROPIC_API_KEY"] = before
     if status == 1:  # it stopped before the check, so there is nothing to log
         print("Nothing was added to the daily log.")
         return status

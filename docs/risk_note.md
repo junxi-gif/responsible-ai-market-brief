@@ -17,7 +17,7 @@ The collector saved 232 articles and sent the newest 80 to the model. The saved 
 
 ## Other controls
 - **Privacy:** the input is public news. The tool isn't designed for client or internal data.
-- **API key:** it's read from the environment, not stored in the code. Nothing scans commits for keys automatically.
+- **API key:** it's read from the environment, the macOS Keychain or a hidden prompt, not stored in the code. Nothing scans commits for keys automatically.
 - **Service failure:** if no complete draft comes back, no new brief is saved.
 
 ## How to use a brief
