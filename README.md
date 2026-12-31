@@ -2,7 +2,7 @@
 
 A small Python tool that collects public finance news, asks an AI model for a short daily markets brief, and checks every figure in the brief against the article it cites before anyone reads it.
 
-**Status:** code for all six steps is written: collector, AI-drafted brief, figure checks, GitHub test workflow and a risk note. Daily runs start once it's set up.
+**Status:** complete, with a short trial from 26 to 31 December 2026. See [Results](#results).
 
 ## Why
 
@@ -34,6 +34,23 @@ python -m market_brief.daily     # same, but finds the key itself and logs the r
 `daily` looks for the key in `ANTHROPIC_API_KEY`, then in the macOS Keychain (an item named `anthropic-api-key`), then asks with a hidden prompt.
 
 Never put the key in a file that goes into git.
+
+## Results
+
+Each row is one checked draft from `data/run_log.csv`.
+
+| Date | Bullets | Numbers checked | Names checked | Problems |
+|---|---|---|---|---|
+| 26 Dec 2026 (first draft) | 11 | 13 | 21 | 0 |
+| 26 Dec 2026 (second draft) | 11 | 11 | 20 | 1 |
+| 27 Dec 2026 | 11 | 11 | 20 | 0 |
+| 28 Dec 2026 | 11 | 7 | 20 | 0 |
+| 29 Dec 2026 | 11 | 10 | 19 | 0 |
+| 31 Dec 2026 | 11 | 12 | 29 | 1 |
+
+There is no brief for 30 December: the scheduled run couldn't reach the AI service, so it stopped without saving one.
+
+Both flags were wording differences, not invented facts: "US Treasury" where the source wrote "U.S. Treasury" (26 December), and two regulators joined with "and" where the source used a comma (31 December). The checker flagged them for a person to decide. It also has blind spots, which the [risk note](docs/risk_note.md) covers.
 
 ## Tests
 
