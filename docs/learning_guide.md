@@ -109,7 +109,7 @@ A capitalised word at the start of a sentence, like "Investors", looks like a na
 - `.gitignore` keeps `.venv`, `.env` and everything in `data/` out of Git, so your key and other publishers' article text never go public.
 
 ## When you decide to publish
-Making the repo public is your call. When you're ready, I'll walk you through creating it on GitHub and pushing. After that, GitHub shows a green tick next to each commit when the tests pass, which is the evidence a reviewer looks for.
+Making the repo public is your call. When you're ready, I'll walk you through creating it on GitHub and pushing. After that, GitHub shows a green tick next to each commit when the tests pass, which shows the code still works.
 
 ## Key terms
 - **Commit:** a saved snapshot with a message saying what changed.
@@ -119,7 +119,7 @@ Making the repo public is your call. When you're ready, I'll walk you through cr
 
 # Learning guide: Step 5, daily runs
 
-Run `python3 -m market_brief.run` once a day (it runs collect, draft and check in order). Then open `data/run_log.csv`. After a few days you can say, for example, "over 5 days the checker verified 120 figures and caught 4 problems". That sentence is what goes on your resume and into interviews.
+Run `python3 -m market_brief.run` once a day (it runs collect, draft and check in order). Then open `data/run_log.csv`. After a few days you can say, for example, "over 5 days the checker verified 120 figures and caught 4 problems". Use the real figures from your own log.
 
 When a problem shows up in `data/check_log.csv`, decide whether the model was wrong (tighten the prompt in `draft.py`) or the check was wrong (adjust `check.py`), and change one thing at a time.
 
